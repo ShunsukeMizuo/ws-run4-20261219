@@ -18,6 +18,20 @@ if (
     $pdo->exec('ALTER TABLE orders ADD COLUMN gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
     echo "orders テーブルに gift_fee 列を追加しました。\n";
 }
+// 商品登録マニュアルでは、カテゴリが地酒の商品の税区分は「お酒」。
+// 過去の注文は支払った金額のまま残し、商品の税区分だけを直す。
+if (
+    query(
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'products'",
+    )->fetchColumn()
+) {
+    $fixed = query(
+        "UPDATE products SET tax_class = 'お酒', revision = revision + 1 WHERE category = '地酒' AND tax_class <> 'お酒'",
+    )->rowCount();
+    if ($fixed > 0) {
+        echo "地酒 {$fixed} 件の税区分を「お酒」に直しました。\n";
+    }
+}
 if (
     in_array('--if-empty', $argv, true) &&
     query(
