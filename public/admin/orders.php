@@ -38,7 +38,7 @@ pageStart('注文・発送管理');
         <h3>注文 #<?= $row['id'] ?>　<?= h($row['name']) ?></h3>
         <p><?= h($row['address']) ?>　希望日 <?= h($row['delivery_date'] ?? '指定なし') ?></p>
         <p><?= h($row['note']) ?></p>
-        <p><?= yen(orderTotal((int) $row['subtotal'], (int) $row['shipping'], (int) $row['gift_fee'], (int) $row['discount'])) ?><?= (int) $row['gift_fee'] > 0 ? '（のし付きギフト包装あり）' : '' ?><?= (int) $row['discount'] > 0 ? '（クーポン ' . h($row['coupon_code']) . '）' : '' ?>　<?= h($row['ordered_at']) ?></p>
+        <p><?= yen(orderTotal((int) $row['subtotal'], (int) $row['shipping'], (int) $row['gift_fee'], (int) $row['discount'], (int) $row['cool_fee'])) ?><?= (int) $row['cool_fee'] > 0 ? '（クール便）' : '' ?><?= (int) $row['gift_fee'] > 0 ? '（のし付きギフト包装あり）' : '' ?><?= (int) $row['discount'] > 0 ? '（クーポン ' . h($row['coupon_code']) . '）' : '' ?>　<?= h($row['ordered_at']) ?></p>
     </div>
     <form class="inline" method="post"><?= csrfField() ?>
         <input type="hidden" name="id" value="<?= $row['id'] ?>">

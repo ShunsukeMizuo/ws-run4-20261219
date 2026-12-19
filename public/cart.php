@@ -72,7 +72,8 @@ pageStart('カート');
     $discount = couponDiscount($rows, $coupon);
     // 送料無料の判定はクーポン値引き後の税込の商品合計で行う。
     $afterDiscount = $subtotal - $discount;
-    $shipping = shippingFee($afterDiscount); ?>
+    $shipping = shippingFee($afterDiscount);
+    $coolFee = coolDeliveryFee($rows); ?>
 <section class="summary">
     <p>商品合計 <b><?= yen($subtotal) ?></b></p>
     <?php if ($coupon !== ''): ?>
@@ -85,7 +86,10 @@ pageStart('カート');
     <?php if ($shipping > 0 && $afterDiscount < FREE_SHIPPING_THRESHOLD): ?>
     <p>あと<?= yen(FREE_SHIPPING_THRESHOLD - $afterDiscount) ?>で送料無料</p>
     <?php endif; ?>
-    <p>お支払い合計 <strong><?= yen(orderTotal($subtotal, $shipping, 0, $discount)) ?></strong></p>
+    <?php if ($coolFee > 0): ?>
+    <p>クール便（冷蔵の商品を含むため） <b><?= yen($coolFee) ?></b></p>
+    <?php endif; ?>
+    <p>お支払い合計 <strong><?= yen(orderTotal($subtotal, $shipping, 0, $discount, $coolFee)) ?></strong></p>
     <form class="inline" method="post"><?= csrfField() ?>
         <?php if ($coupon === ''): ?>
         <label>クーポンコード

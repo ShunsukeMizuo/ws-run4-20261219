@@ -16,6 +16,8 @@ if (
         'gift_fee' => 'gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping',
         'discount' => 'discount INT UNSIGNED NOT NULL DEFAULT 0 AFTER subtotal',
         'coupon_code' => 'coupon_code VARCHAR(20) NULL AFTER discount',
+        // 過去の注文はクール便料金を払っていないので 0 のまま残す。
+        'cool_fee' => 'cool_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER gift_fee',
     ];
     foreach ($missingColumns as $column => $definition) {
         if (

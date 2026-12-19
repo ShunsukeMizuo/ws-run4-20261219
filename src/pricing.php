@@ -23,6 +23,18 @@ function giftWrapFee(bool $giftWrap): int
     return $giftWrap ? 330 : 0;
 }
 
+// クール便は冷蔵の商品が1点でもあれば、1注文につき1回、税込330円（税率10%）。送料が無料でもかかる。
+// $rows は cartRows() の戻り値。
+function coolDeliveryFee(array $rows): int
+{
+    foreach ($rows as $row) {
+        if ((int) $row['chilled'] === 1) {
+            return 330;
+        }
+    }
+    return 0;
+}
+
 // 入力されたクーポンコードを整える。空なら ''、使えないコードなら DomainException。
 function normalizeCoupon(string $input): string
 {
@@ -48,7 +60,8 @@ function couponDiscount(array $rows, string $coupon): int
     return intdiv($target, 10);
 }
 
-function orderTotal(int $subtotal, int $shipping, int $giftFee, int $discount = 0): int
+// お支払い金額 = 商品の税込合計 − クーポンの値引き ＋ 送料 ＋ クール便料金 ＋ ギフト包装料
+function orderTotal(int $subtotal, int $shipping, int $giftFee, int $discount = 0, int $coolFee = 0): int
 {
-    return $subtotal - $discount + $shipping + $giftFee;
+    return $subtotal - $discount + $shipping + $coolFee + $giftFee;
 }

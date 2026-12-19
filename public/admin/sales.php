@@ -9,6 +9,7 @@ $rows = query(
             SUM(subtotal) AS subtotal,
             SUM(discount) AS discount,
             SUM(shipping) AS shipping,
+            SUM(cool_fee) AS cool_fee,
             SUM(gift_fee) AS gift_fee
        FROM orders
       GROUP BY month
@@ -31,6 +32,7 @@ pageStart('月別売上');
                 <th>商品合計</th>
                 <th>値引き合計</th>
                 <th>送料合計</th>
+                <th>クール便料金合計</th>
                 <th>包装料合計</th>
                 <th>お支払い合計</th>
             </tr>
@@ -41,6 +43,7 @@ pageStart('月別売上');
                 $subtotal = (int) $row['subtotal'];
                 $discount = (int) $row['discount'];
                 $shipping = (int) $row['shipping'];
+                $coolFee = (int) $row['cool_fee'];
                 $giftFee = (int) $row['gift_fee'];
             ?>
             <tr>
@@ -49,8 +52,9 @@ pageStart('月別売上');
                 <td><?= yen($subtotal) ?></td>
                 <td>−<?= yen($discount) ?></td>
                 <td><?= yen($shipping) ?></td>
+                <td><?= yen($coolFee) ?></td>
                 <td><?= yen($giftFee) ?></td>
-                <td><?= yen(orderTotal($subtotal, $shipping, $giftFee, $discount)) ?></td>
+                <td><?= yen(orderTotal($subtotal, $shipping, $giftFee, $discount, $coolFee)) ?></td>
             </tr>
             <?php endforeach; ?>
         </tbody>

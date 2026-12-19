@@ -67,10 +67,11 @@ function createOrder(
         // 送料無料の判定はクーポン値引き後の税込の商品合計で行う。
         $shipping = shippingFee($subtotal - $discount);
         $giftFee = giftWrapFee($giftWrap);
-        $total = orderTotal($subtotal, $shipping, $giftFee, $discount);
+        $coolFee = coolDeliveryFee($rows);
+        $total = orderTotal($subtotal, $shipping, $giftFee, $discount, $coolFee);
         $reference = dummyPayment($key, $total);
         query(
-            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,discount,coupon_code,shipping,gift_fee) VALUES (?,?,?,NOW(),?,?,?,?,?,?,?,?)',
+            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,discount,coupon_code,shipping,gift_fee,cool_fee) VALUES (?,?,?,NOW(),?,?,?,?,?,?,?,?,?)',
             [
                 $member,
                 $key,
@@ -83,6 +84,7 @@ function createOrder(
                 $coupon === '' ? null : $coupon,
                 $shipping,
                 $giftFee,
+                $coolFee,
             ],
         );
         $id = (int) $pdo->lastInsertId();
@@ -100,6 +102,7 @@ function createOrder(
         $mail =
             "ご注文ありがとうございます。\n注文番号 $id\n" .
             ($discount > 0 ? "クーポン $coupon 値引き -$discount 円\n" : '') .
+            ($coolFee > 0 ? "クール便 $coolFee 円\n" : '') .
             ($giftFee > 0 ? "のし付きギフト包装 $giftFee 円\n" : '') .
             "お支払い合計 $total 円\n決済方法：研修用ダミー決済\n";
         if (file_put_contents($receipt, $mail, LOCK_EX) !== strlen($mail)) {
