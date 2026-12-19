@@ -38,7 +38,9 @@ function createOrder(
     string $date,
     string $note,
     bool $giftWrap = false,
+    string $coupon = '',
 ): int {
+    $coupon = normalizeCoupon($coupon);
     $pdo = db();
     $pdo->beginTransaction();
     $receipt = null;
@@ -61,13 +63,27 @@ function createOrder(
             }
             $subtotal += $row['unit'] * $row['quantity'];
         }
-        $shipping = shippingFee($subtotal);
+        $discount = couponDiscount($rows, $coupon);
+        // 送料無料の判定はクーポン値引き後の税込の商品合計で行う。
+        $shipping = shippingFee($subtotal - $discount);
         $giftFee = giftWrapFee($giftWrap);
-        $total = orderTotal($subtotal, $shipping, $giftFee);
+        $total = orderTotal($subtotal, $shipping, $giftFee, $discount);
         $reference = dummyPayment($key, $total);
         query(
-            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,shipping,gift_fee) VALUES (?,?,?,NOW(),?,?,?,?,?,?)',
-            [$member, $key, $reference, $address, $date ?: null, $note, $subtotal, $shipping, $giftFee],
+            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,discount,coupon_code,shipping,gift_fee) VALUES (?,?,?,NOW(),?,?,?,?,?,?,?,?)',
+            [
+                $member,
+                $key,
+                $reference,
+                $address,
+                $date ?: null,
+                $note,
+                $subtotal,
+                $discount,
+                $coupon === '' ? null : $coupon,
+                $shipping,
+                $giftFee,
+            ],
         );
         $id = (int) $pdo->lastInsertId();
         foreach ($rows as $row) {
@@ -83,6 +99,7 @@ function createOrder(
         $receipt = storageDir() . '/order-' . $id . '-' . $key . '.txt';
         $mail =
             "ご注文ありがとうございます。\n注文番号 $id\n" .
+            ($discount > 0 ? "クーポン $coupon 値引き -$discount 円\n" : '') .
             ($giftFee > 0 ? "のし付きギフト包装 $giftFee 円\n" : '') .
             "お支払い合計 $total 円\n決済方法：研修用ダミー決済\n";
         if (file_put_contents($receipt, $mail, LOCK_EX) !== strlen($mail)) {

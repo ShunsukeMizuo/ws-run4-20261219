@@ -23,6 +23,9 @@ $subtotal = 0;
 foreach ($rows as $row) {
     $subtotal += $row['unit'] * $row['quantity'];
 }
+// クーポンはカートで適用する。変えるとカート側で注文手続きの見積もりが取り消される。
+$coupon = $_SESSION['coupon'] ?? '';
+$discount = couponDiscount($rows, $coupon);
 $address = input($_POST, 'address');
 $date = input($_POST, 'delivery_date');
 $note = input($_POST, 'note');
@@ -48,8 +51,9 @@ if ($post) {
                 $date,
                 $note,
                 $giftWrap,
+                $coupon,
             );
-            unset($_SESSION['cart'], $_SESSION['checkout']);
+            unset($_SESSION['cart'], $_SESSION['checkout'], $_SESSION['coupon']);
             redirect('/order.php?id=' . $id);
         } catch (DomainException $e) {
             $error = $e->getMessage();
@@ -85,14 +89,17 @@ pageStart('注文手続き');
         <h2>注文内容</h2><?php foreach ($rows as $row): ?><p><?= h($row['name']) ?> × <?= $row['quantity'] ?>
             <b><?= yen($row['unit'] * $row['quantity']) ?></b></p>
         <?php endforeach; ?>
-        <?php $shipping = shippingFee($subtotal); ?>
+        <?php if ($coupon !== ''): ?>
+        <p>クーポン（<?= h($coupon) ?>） <b>−<?= yen($discount) ?></b></p>
+        <?php endif; ?>
+        <?php $shipping = shippingFee($subtotal - $discount); ?>
         <p>送料 <b><?= yen($shipping) ?></b></p>
         <?php if ($giftWrap): ?>
         <p>のし付きギフト包装 <b><?= yen(giftWrapFee(true)) ?></b></p>
         <?php endif; ?>
-        <p>お支払い合計 <strong><?= yen(orderTotal($subtotal, $shipping, giftWrapFee($giftWrap))) ?></strong></p>
+        <p>お支払い合計 <strong><?= yen(orderTotal($subtotal, $shipping, giftWrapFee($giftWrap), $discount)) ?></strong></p>
         <?php if (!$giftWrap): ?>
-        <p>のし付きギフト包装を選ぶと <?= yen(giftWrapFee(true)) ?> が加わり、お支払い合計は <?= yen(orderTotal($subtotal, $shipping, giftWrapFee(true))) ?> になります。</p>
+        <p>のし付きギフト包装を選ぶと <?= yen(giftWrapFee(true)) ?> が加わり、お支払い合計は <?= yen(orderTotal($subtotal, $shipping, giftWrapFee(true), $discount)) ?> になります。</p>
         <?php endif; ?>
     </section>
 </div>
