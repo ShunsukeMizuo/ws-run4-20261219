@@ -92,14 +92,18 @@ pageStart('注文手続き');
         <?php if ($coupon !== ''): ?>
         <p>クーポン（<?= h($coupon) ?>） <b>−<?= yen($discount) ?></b></p>
         <?php endif; ?>
-        <?php $shipping = shippingFee($subtotal - $discount); ?>
+        <?php $shipping = shippingFee($subtotal - $discount);
+        $coolFee = coolDeliveryFee($rows); ?>
         <p>送料 <b><?= yen($shipping) ?></b></p>
+        <?php if ($coolFee > 0): ?>
+        <p>クール便（冷蔵の商品を含むため） <b><?= yen($coolFee) ?></b></p>
+        <?php endif; ?>
         <?php if ($giftWrap): ?>
         <p>のし付きギフト包装 <b><?= yen(giftWrapFee(true)) ?></b></p>
         <?php endif; ?>
-        <p>お支払い合計 <strong><?= yen(orderTotal($subtotal, $shipping, giftWrapFee($giftWrap), $discount)) ?></strong></p>
+        <p>お支払い合計 <strong><?= yen(orderTotal($subtotal, $shipping, giftWrapFee($giftWrap), $discount, $coolFee)) ?></strong></p>
         <?php if (!$giftWrap): ?>
-        <p>のし付きギフト包装を選ぶと <?= yen(giftWrapFee(true)) ?> が加わり、お支払い合計は <?= yen(orderTotal($subtotal, $shipping, giftWrapFee(true), $discount)) ?> になります。</p>
+        <p>のし付きギフト包装を選ぶと <?= yen(giftWrapFee(true)) ?> が加わり、お支払い合計は <?= yen(orderTotal($subtotal, $shipping, giftWrapFee(true), $discount, $coolFee)) ?> になります。</p>
         <?php endif; ?>
     </section>
 </div>

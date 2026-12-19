@@ -15,6 +15,7 @@ function orderConfirmation(int $viewerId, array $order): ?array
             (int) $order['shipping'],
             (int) ($order['gift_fee'] ?? 0),
             (int) ($order['discount'] ?? 0),
+            (int) ($order['cool_fee'] ?? 0),
         ),
         'delivery_note' => $order['note'],
     ];
