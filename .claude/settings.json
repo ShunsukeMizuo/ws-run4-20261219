@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/workshop/hooks/check.sh\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/workshop/hooks/check.sh\" claude",
             "timeout": 120,
             "statusMessage": "編集後の composer check"
           }
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/workshop/hooks/check.sh\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/workshop/hooks/check.sh\" claude",
             "timeout": 120,
             "statusMessage": "編集後の composer check"
           }
